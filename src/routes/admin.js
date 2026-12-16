@@ -215,7 +215,7 @@ router.get("/students", async (_req, res, next) => {
     const students = await User.find({
       role: "student"
     })
-      .select("name email createdAt")
+    .select("name email phone createdAt")
       .sort({
         createdAt: -1
       });

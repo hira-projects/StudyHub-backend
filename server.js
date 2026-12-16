@@ -10,14 +10,41 @@ import rateLimit from "express-rate-limit";
 
 dotenv.config({ path: path.join(path.dirname(fileURLToPath(import.meta.url)), ".env") });
 dns.setServers(["8.8.8.8", "8.8.4.4"]);
+// const [
+//   { default: authRoutes }, { default: paperRoutes },
+//   { default: orderRoutes }, { default: adminRoutes }
+// ] = await Promise.all([
+//   import("./src/routes/auth.js"), import("./src/routes/papers.js"),
+//   import("./src/routes/orders.js"), import("./src/routes/admin.js")
+// ]);
+// const [
+//   { default: authRoutes },
+//   { default: paperRoutes },
+//   { default: orderRoutes },
+//   { default: adminRoutes },
+//   { default: resourceRequestRoutes }
+// ] = await Promise.all([
+//   import("./src/routes/auth.js"),
+//   import("./src/routes/papers.js"),
+//   import("./src/routes/orders.js"),
+//   import("./src/routes/admin.js"),
+//   import("./src/routes/resourceRequests.js")
+// ]);
 const [
-  { default: authRoutes }, { default: paperRoutes },
-  { default: orderRoutes }, { default: adminRoutes }
+  { default: authRoutes },
+  { default: paperRoutes },
+  { default: orderRoutes },
+  { default: adminRoutes },
+  { default: resourceRequestRoutes },
+  { default: messageRoutes }
 ] = await Promise.all([
-  import("./src/routes/auth.js"), import("./src/routes/papers.js"),
-  import("./src/routes/orders.js"), import("./src/routes/admin.js")
+  import("./src/routes/auth.js"),
+  import("./src/routes/papers.js"),
+  import("./src/routes/orders.js"),
+  import("./src/routes/admin.js"),
+  import("./src/routes/resourceRequests.js"),
+  import("./src/routes/messages.js")
 ]);
-
 const app = express();
 const origins = (process.env.FRONTEND_URL || "")
   .split(",").map(v => v.trim().replace(/\/$/, "")).filter(Boolean);
@@ -54,10 +81,16 @@ async function connectDatabase(_req, res, next) {
 app.get("/", (_req, res) => res.status(200).send("StudyHub API is running."));
 app.get("/api/health", connectDatabase, async (_req, res) => res.json({ status: "ok", database: mongoose.connection.readyState === 1 ? "connected" : "disconnected" }));
 app.use("/api", connectDatabase);
+// app.use("/api/auth", authRoutes);
+// app.use("/api/papers", paperRoutes);
+// app.use("/api/orders", orderRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/papers", paperRoutes);
 app.use("/api/orders", orderRoutes);
 app.use("/api/admin", adminRoutes);
+app.use("/api/resource-requests", resourceRequestRoutes);
+app.use("/api/messages", messageRoutes);
+// app.use("/api/admin", adminRoutes);
 app.use("/api", (_req, res) => res.status(404).json({ message: "API endpoint not found" }));
 app.use((err, _req, res, _next) => {
   console.error("API error:", err.message);
