@@ -170,11 +170,23 @@ const paperSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    isDeleted: {
+  type: Boolean,
+  default: false,
+},
+
+currentVersion: {
+  type: mongoose.Schema.Types.ObjectId,
+  ref: "PaperVersion",
+  default: null,
+},
   },
   {
     timestamps: true,
   }
+  
 );
+
 
 // Ensure the preview end page is not before the preview start page.
 paperSchema.pre("validate", function (next) {

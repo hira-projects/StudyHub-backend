@@ -1,10 +1,8 @@
 
-
 import mongoose from "mongoose";
 
 const userSchema = new mongoose.Schema(
   {
-    // Student or admin name
     name: {
       type: String,
       required: true,
@@ -12,7 +10,6 @@ const userSchema = new mongoose.Schema(
       maxlength: 80
     },
 
-    // Unique registered email
     email: {
       type: String,
       required: true,
@@ -22,7 +19,6 @@ const userSchema = new mongoose.Schema(
       maxlength: 254
     },
 
-    // Required mobile number for students (no SMS verification)
     phone: {
       type: String,
       required: function () {
@@ -34,20 +30,18 @@ const userSchema = new mongoose.Schema(
       unique: true
     },
 
-    // Hashed password
     passwordHash: {
       type: String,
       required: true
     },
 
-    // Account role
     role: {
       type: String,
       enum: ["student", "admin"],
       default: "student"
     },
 
-    // Email verification
+    // Email verification status
     isEmailVerified: {
       type: Boolean,
       default: function () {
@@ -55,14 +49,37 @@ const userSchema = new mongoose.Schema(
       }
     },
 
-    emailVerificationTokenHash: {
+    // Hashed 6-digit verification code
+    emailVerificationCodeHash: {
       type: String,
       default: null,
       select: false
     },
 
+    // Verification code expiry
     emailVerificationExpires: {
       type: Date,
+      default: null,
+      select: false
+    },
+
+    // Maximum 5 incorrect attempts per code
+    emailVerificationAttempts: {
+      type: Number,
+      default: 0,
+      select: false
+    },
+
+    // Resend cooldown tracking
+    emailVerificationLastSentAt: {
+      type: Date,
+      default: null,
+      select: false
+    },
+
+    // Legacy verification-link fields
+    emailVerificationTokenHash: {
+      type: String,
       default: null,
       select: false
     },
@@ -85,7 +102,7 @@ const userSchema = new mongoose.Schema(
   }
 );
 
-// Normalize email before saving
+// Normalize email and phone before saving
 userSchema.pre("save", function (next) {
   if (this.isModified("email")) {
     this.email = this.email.trim().toLowerCase();
@@ -99,3 +116,4 @@ userSchema.pre("save", function (next) {
 });
 
 export default mongoose.model("User", userSchema);
+
